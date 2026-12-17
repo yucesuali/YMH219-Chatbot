@@ -97,8 +97,11 @@ internal sealed class SohbetPaneli : Panel
     /// <summary>Her öğenin boyutunu ve yerini yukarıdan aşağıya hesaplar.</summary>
     private void BalonlariDiz()
     {
+        // Dikey çubuğun yeri baştan ayrılır; çubuk sonradan çıkınca balonlar taşıp yatay çubuk oluşturmaz.
+        int genislik = Width - SystemInformation.VerticalScrollBarWidth;
+
         // Balon, satırın en fazla dörtte üçünü kaplar; böylece kimin yazdığı konumundan anlaşılır.
-        int enFazlaGenislik = Math.Max(LogicalToDeviceUnits(120), ClientSize.Width * 3 / 4);
+        int enFazlaGenislik = Math.Max(LogicalToDeviceUnits(120), genislik * 3 / 4);
 
         // Balonları taşımak yeni bir yerleşim başlatmasın.
         SuspendLayout();
@@ -112,13 +115,13 @@ internal sealed class SohbetPaneli : Panel
             if (oge is MesajBalonu balon)
             {
                 balon.BoyutuAyarla(enFazlaGenislik);
-                sol = balon.KullanicininMi ? ClientSize.Width - balon.Width - Bosluk : Bosluk;
+                sol = balon.KullanicininMi ? genislik - balon.Width - Bosluk : Bosluk;
             }
             else
             {
                 // Bilgi notu: satırda ortalanır.
                 oge.MaximumSize = new Size(enFazlaGenislik, 0);
-                sol = (ClientSize.Width - oge.Width) / 2;
+                sol = (genislik - oge.Width) / 2;
             }
 
             oge.Location = new Point(sol, ust);
