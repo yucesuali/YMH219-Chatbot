@@ -7,6 +7,8 @@ partial class AnaForm
     private FlowLayoutPanel pnlUst;
     private Label lblRol;
     private ComboBox cmbRol;
+    private Label lblModelSecimi;
+    private ComboBox cmbModel;
     private TableLayoutPanel tblAna;
     private SohbetPaneli pnlSohbet;
     private Label lblYaziyor;
@@ -35,6 +37,8 @@ partial class AnaForm
         pnlUst = new FlowLayoutPanel();
         lblRol = new Label();
         cmbRol = new ComboBox();
+        lblModelSecimi = new Label();
+        cmbModel = new ComboBox();
         tblAna = new TableLayoutPanel();
         pnlSohbet = new SohbetPaneli();
         lblYaziyor = new Label();
@@ -74,6 +78,8 @@ partial class AnaForm
         pnlUst.BackColor = Renkler.AltZemin;
         pnlUst.Controls.Add(lblRol);
         pnlUst.Controls.Add(cmbRol);
+        pnlUst.Controls.Add(lblModelSecimi);
+        pnlUst.Controls.Add(cmbModel);
         pnlUst.Dock = DockStyle.Top;
         pnlUst.Padding = new Padding(8, 6, 8, 6);
         pnlUst.Size = new Size(884, 48);
@@ -91,6 +97,19 @@ partial class AnaForm
         cmbRol.DropDownStyle = ComboBoxStyle.DropDownList;
         cmbRol.Size = new Size(190, 25);
         cmbRol.TabIndex = 0;
+
+        // lblModelSecimi
+        lblModelSecimi.Anchor = AnchorStyles.Left;
+        lblModelSecimi.AutoSize = true;
+        lblModelSecimi.Margin = new Padding(10, 0, 0, 0);
+        lblModelSecimi.Text = "Model:";
+
+        // cmbModel
+        cmbModel.AccessibleName = "Dil modeli";
+        cmbModel.Anchor = AnchorStyles.Left;
+        cmbModel.DropDownStyle = ComboBoxStyle.DropDownList;
+        cmbModel.Size = new Size(180, 25);
+        cmbModel.TabIndex = 1;
 
         // pnlSohbet
         pnlSohbet.Dock = DockStyle.Fill;

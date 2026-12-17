@@ -17,6 +17,9 @@ public interface IChatServisi
     /// <summary>İsteklerde kullanılacak dil modelinin adı.</summary>
     string Model { get; set; }
 
+    /// <summary>Seçilebilecek modellerin adları.</summary>
+    IReadOnlyList<string> Modeller { get; }
+
     /// <summary>Mesajı önceki konuşmayla birlikte modele gönderir ve yanıtı döndürür.</summary>
     /// <exception cref="ArgumentException">Mesaj boşsa.</exception>
     /// <exception cref="Exceptions.ChatServisiException">Yanıt alınamazsa.</exception>

@@ -22,6 +22,10 @@ public partial class AnaForm : Form
         cmbRol.SelectedItem = _servis.Rol;
         cmbRol.SelectionChangeCommitted += (_, _) => RoluDegistir((BotRolu)cmbRol.SelectedItem!);
 
+        cmbModel.Items.AddRange(_servis.Modeller.ToArray());
+        cmbModel.SelectedItem = _servis.Model;
+        cmbModel.SelectionChangeCommitted += (_, _) => ModeliDegistir((string)cmbModel.SelectedItem!);
+
         btnGonder.Click += async (_, _) => await GonderAsync();
         btnTekrarDene.Click += async (_, _) => await GonderAsync();
         btnDurdur.Click += (_, _) => _iptal?.Cancel();
@@ -100,6 +104,17 @@ public partial class AnaForm : Form
 
         _servis.Rol = rol;
         pnlSohbet.BilgiEkle($"Bot rolü \"{rol.Ad}\" olarak değiştirildi. Sonraki mesajdan itibaren geçerli.");
+        txtMesaj.Focus();
+    }
+
+    private void ModeliDegistir(string model)
+    {
+        if (model == _servis.Model)
+            return;
+
+        _servis.Model = model;
+        pnlSohbet.BilgiEkle($"Model \"{model}\" olarak değiştirildi.");
+        BilgileriGuncelle();
         txtMesaj.Focus();
     }
 

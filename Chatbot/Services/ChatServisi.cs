@@ -23,6 +23,7 @@ public sealed class ChatServisi : IChatServisi, IDisposable
     {
         _adres = ayarlar.BaseUrl;
         Model = ayarlar.Model;
+        Modeller = ayarlar.Modeller;
 
         _http = new HttpClient { Timeout = ayarlar.ZamanAsimi };
         _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", ayarlar.ApiAnahtari);
@@ -34,6 +35,8 @@ public sealed class ChatServisi : IChatServisi, IDisposable
     public BotRolu Rol { get; set; } = BotRolu.GenelAsistan;
 
     public string Model { get; set; }
+
+    public IReadOnlyList<string> Modeller { get; }
 
     public async Task<Mesaj> MesajGonderAsync(string metin, CancellationToken iptal = default)
     {

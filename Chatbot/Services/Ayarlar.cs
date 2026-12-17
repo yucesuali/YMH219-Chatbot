@@ -11,9 +11,15 @@ public sealed class Ayarlar
     private const string OrnekAnahtarBaslangici = "BURAYA_";
     private const int VarsayilanZamanAsimi = 60;
 
+    // Ayarlardaki modelin yanında sunulan seçenekler; "latest" adları her zaman güncel sürüme yönlenir.
+    private static readonly string[] AlternatifModeller = { "gemini-flash-latest", "gemini-flash-lite-latest" };
+
     public required string ApiAnahtari { get; init; }
 
     public required string Model { get; init; }
+
+    /// <summary>Seçilebilecek modeller: ilk sırada ayar dosyasındaki, ardından alternatifler.</summary>
+    public IReadOnlyList<string> Modeller => AlternatifModeller.Prepend(Model).Distinct().ToArray();
 
     public required Uri BaseUrl { get; init; }
 
