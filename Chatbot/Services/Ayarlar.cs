@@ -38,7 +38,11 @@ public sealed class Ayarlar
 
             string anahtar = Oku(bolum, "ApiAnahtari");
             if (anahtar.Length == 0 || anahtar.StartsWith(OrnekAnahtarBaslangici))
-                throw AyarHatasi($"API anahtarı girilmemiş. {DosyaAdi} dosyasına Gemini API anahtarınızı yazın.");
+                throw AyarHatasi($"API anahtarı girilmemiş. {DosyaAdi} dosyasına Gemini API anahtarınızı yazıp projeyi yeniden derleyin.");
+
+            // Anahtar HTTP başlığında gönderilir; başlıkta yalnızca boşluksuz ASCII karakterler kullanılabilir.
+            if (anahtar.Any(harf => harf is <= ' ' or > '~'))
+                throw AyarHatasi($"API anahtarında boşluk, satır sonu ya da Türkçe harf var. {DosyaAdi} dosyasına anahtarı yeniden kopyalayın ve projeyi yeniden derleyin.");
 
             string model = Oku(bolum, "Model");
             if (model.Length == 0)
