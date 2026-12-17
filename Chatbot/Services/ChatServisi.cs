@@ -1,6 +1,8 @@
-﻿using System.Net.Http.Headers;
+﻿using System.Net;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using Chatbot.Exceptions;
 using Chatbot.Models;
 
 namespace Chatbot.Services;
@@ -72,23 +74,88 @@ public sealed class ChatServisi : IChatServisi, IDisposable
         return JsonSerializer.Serialize(govde);
     }
 
+    /// <summary>İsteği gönderir, yanıt metnini döndürür; tüm hataları ChatServisiException'a çevirir.</summary>
     private async Task<string> IstekGonderAsync(string govde, CancellationToken iptal)
     {
+        try
+        {
+            using HttpResponseMessage yanit = await PostAsync(govde, iptal);
+            string yanitMetni = await yanit.Content.ReadAsStringAsync(iptal);
+
+            if (!yanit.IsSuccessStatusCode)
+                throw HttpHatasi(yanit.StatusCode, yanitMetni);
+
+            return yanitMetni;
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new ChatServisiException(HataTuru.Ag,
+                "Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.", ex);
+        }
+        catch (OperationCanceledException ex) when (!iptal.IsCancellationRequested)
+        {
+            // Kullanıcı iptal etmediyse bekleme süresi dolmuştur; gerçek iptal olduğu gibi yukarı iletilir.
+            throw new ChatServisiException(HataTuru.ZamanAsimi,
+                $"Sunucu {_http.Timeout.TotalSeconds:0} saniye içinde yanıt vermedi. Lütfen tekrar deneyin.", ex);
+        }
+    }
+
+    private async Task<HttpResponseMessage> PostAsync(string govde, CancellationToken iptal)
+    {
         using var icerik = new StringContent(govde, Encoding.UTF8, "application/json");
-        using HttpResponseMessage yanit = await _http.PostAsync(_adres, icerik, iptal);
-        yanit.EnsureSuccessStatusCode();
-        return await yanit.Content.ReadAsStringAsync(iptal);
+        return await _http.PostAsync(_adres, icerik, iptal);
+    }
+
+    /// <summary>Başarısız HTTP durum kodunu kullanıcının anlayacağı hataya çevirir.</summary>
+    private static ChatServisiException HttpHatasi(HttpStatusCode kod, string yanitMetni)
+    {
+        // Gemini geçersiz anahtarda 401 yerine 400 döndürüyor; bu durum yanıt metninden anlaşılır.
+        bool anahtarGecersiz = kod == HttpStatusCode.BadRequest
+            && yanitMetni.Contains("API key", StringComparison.OrdinalIgnoreCase);
+
+        if (anahtarGecersiz || kod is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
+            return new ChatServisiException(HataTuru.YetkiYok,
+                "API anahtarı geçersiz ya da yetkisi yok. appsettings.json dosyasındaki anahtarı kontrol edin.");
+
+        return kod switch
+        {
+            HttpStatusCode.TooManyRequests => new ChatServisiException(HataTuru.Kota,
+                "Kullanım kotası doldu ya da çok sık mesaj gönderildi. Biraz bekleyip tekrar deneyin."),
+            HttpStatusCode.NotFound => new ChatServisiException(HataTuru.Sunucu,
+                "Model ya da servis adresi bulunamadı. Ayarlardaki Model ve BaseUrl değerlerini kontrol edin."),
+            >= HttpStatusCode.InternalServerError => new ChatServisiException(HataTuru.Sunucu,
+                $"Yapay zekâ sunucusu şu anda yanıt veremiyor (HTTP {(int)kod}). Biraz sonra tekrar deneyin."),
+            _ => new ChatServisiException(HataTuru.Sunucu,
+                $"Sunucu isteği kabul etmedi (HTTP {(int)kod}).")
+        };
     }
 
     /// <summary>Yanıttaki choices[0].message.content alanını okur.</summary>
     private static string YanitiCoz(string json)
     {
-        using JsonDocument belge = JsonDocument.Parse(json);
-        return belge.RootElement
-            .GetProperty("choices")[0]
-            .GetProperty("message")
-            .GetProperty("content")
-            .GetString()!;
+        string? metin;
+        try
+        {
+            using JsonDocument belge = JsonDocument.Parse(json);
+            metin = belge.RootElement
+                .GetProperty("choices")[0]
+                .GetProperty("message")
+                .GetProperty("content")
+                .GetString();
+        }
+        catch (Exception ex) when (ex is JsonException or KeyNotFoundException
+                                       or InvalidOperationException or IndexOutOfRangeException)
+        {
+            // JSON geçersiz, beklenen alan yok, alanın türü farklı ya da choices listesi boş.
+            throw new ChatServisiException(HataTuru.BozukYanit,
+                "Sunucudan beklenmeyen biçimde bir yanıt geldi. Lütfen tekrar deneyin.", ex);
+        }
+
+        if (string.IsNullOrWhiteSpace(metin))
+            throw new ChatServisiException(HataTuru.BozukYanit,
+                "Model boş bir yanıt döndürdü. Mesajınızı değiştirip tekrar deneyin.");
+
+        return metin.Trim();
     }
 
     // Bizim rol adlarımızın API'deki karşılıkları.
