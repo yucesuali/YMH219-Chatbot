@@ -10,6 +10,7 @@ namespace Chatbot.UI;
 public partial class AnaForm : Form
 {
     private const string TemizleKomutu = "/temizle";
+    private const string DosyaFiltresi = "Sohbet dosyası (*.json)|*.json";
 
     private readonly IChatServisi _servis;
     private CancellationTokenSource? _iptal; // null değilse istek sürüyor
@@ -29,6 +30,8 @@ public partial class AnaForm : Form
         cmbModel.SelectionChangeCommitted += (_, _) => ModeliDegistir((string)cmbModel.SelectedItem!);
 
         btnYeni.Click += (_, _) => YeniSohbet();
+        btnKaydet.Click += (_, _) => SohbetiKaydet();
+        btnAc.Click += (_, _) => SohbetAc();
         btnGonder.Click += async (_, _) => await GonderAsync();
         btnTekrarDene.Click += async (_, _) => await GonderAsync();
         btnDurdur.Click += (_, _) => _iptal?.Cancel();
@@ -140,6 +143,62 @@ public partial class AnaForm : Form
         lblDurum.Text = "Yeni sohbet başlatıldı";
         BilgileriGuncelle();
         txtMesaj.Focus();
+    }
+
+    private void SohbetiKaydet()
+    {
+        if (_servis.Gecmis.Count == 0)
+        {
+            lblDurum.Text = "Kaydedilecek mesaj yok.";
+            return;
+        }
+
+        using var pencere = new SaveFileDialog
+        {
+            Title = "Sohbeti kaydet",
+            Filter = DosyaFiltresi,
+            FileName = $"sohbet-{DateTime.Now:yyyy-MM-dd-HHmm}.json"
+        };
+        if (pencere.ShowDialog(this) != DialogResult.OK)
+            return;
+
+        try
+        {
+            SohbetDosyasi.Kaydet(pencere.FileName, new SohbetKaydi(_servis.Rol.Ad, _servis.Gecmis));
+            lblDurum.Text = $"Kaydedildi: {Path.GetFileName(pencere.FileName)}";
+        }
+        catch (SohbetDosyasiException ex)
+        {
+            MessageBox.Show(this, ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
+    private void SohbetAc()
+    {
+        using var pencere = new OpenFileDialog { Title = "Sohbet aç", Filter = DosyaFiltresi };
+        if (pencere.ShowDialog(this) != DialogResult.OK)
+            return;
+
+        try
+        {
+            // Önce dosya okunur; bozuksa ekrandaki sohbet olduğu gibi kalır.
+            SohbetKaydi kayit = SohbetDosyasi.Ac(pencere.FileName);
+            if (_servis.Gecmis.Count > 0 && !OnayAl("Ekrandaki sohbetin yerine dosyadaki sohbet açılacak. Devam edilsin mi?"))
+                return;
+
+            _servis.GecmisiYukle(kayit.Mesajlar);
+            _servis.Rol = BotRolu.Hepsi.FirstOrDefault(r => r.Ad == kayit.RolAdi) ?? _servis.Rol;
+            cmbRol.SelectedItem = _servis.Rol;
+            pnlSohbet.MesajlariGoster(_servis.Gecmis);
+            tblHata.Visible = false;
+            lblDurum.Text = $"Açıldı: {Path.GetFileName(pencere.FileName)}";
+            BilgileriGuncelle();
+            txtMesaj.Focus();
+        }
+        catch (SohbetDosyasiException ex)
+        {
+            MessageBox.Show(this, ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
     }
 
     // Yanlışlıkla Enter'a basılınca geçmiş silinmesin diye varsayılan düğme "Hayır"dır.

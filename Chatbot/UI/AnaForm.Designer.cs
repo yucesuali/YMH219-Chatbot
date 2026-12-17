@@ -10,6 +10,8 @@ partial class AnaForm
     private Label lblModelSecimi;
     private ComboBox cmbModel;
     private Button btnYeni;
+    private Button btnKaydet;
+    private Button btnAc;
     private TableLayoutPanel tblAna;
     private SohbetPaneli pnlSohbet;
     private Label lblYaziyor;
@@ -41,6 +43,8 @@ partial class AnaForm
         lblModelSecimi = new Label();
         cmbModel = new ComboBox();
         btnYeni = new Button();
+        btnKaydet = new Button();
+        btnAc = new Button();
         tblAna = new TableLayoutPanel();
         pnlSohbet = new SohbetPaneli();
         lblYaziyor = new Label();
@@ -83,6 +87,8 @@ partial class AnaForm
         pnlUst.Controls.Add(lblModelSecimi);
         pnlUst.Controls.Add(cmbModel);
         pnlUst.Controls.Add(btnYeni);
+        pnlUst.Controls.Add(btnKaydet);
+        pnlUst.Controls.Add(btnAc);
         pnlUst.Dock = DockStyle.Top;
         pnlUst.Padding = new Padding(8, 6, 8, 6);
         pnlUst.Size = new Size(884, 48);
@@ -120,6 +126,20 @@ partial class AnaForm
         btnYeni.Size = new Size(110, 32);
         btnYeni.TabIndex = 2;
         btnYeni.Text = "Yeni sohbet";
+
+        // btnKaydet
+        btnKaydet.Anchor = AnchorStyles.Left;
+        btnKaydet.Margin = new Padding(6, 0, 0, 0);
+        btnKaydet.Size = new Size(80, 32);
+        btnKaydet.TabIndex = 3;
+        btnKaydet.Text = "Kaydet";
+
+        // btnAc
+        btnAc.Anchor = AnchorStyles.Left;
+        btnAc.Margin = new Padding(6, 0, 0, 0);
+        btnAc.Size = new Size(60, 32);
+        btnAc.TabIndex = 4;
+        btnAc.Text = "Aç";
 
         // pnlSohbet
         pnlSohbet.Dock = DockStyle.Fill;

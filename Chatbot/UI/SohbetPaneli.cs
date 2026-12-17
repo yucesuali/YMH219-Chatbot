@@ -40,6 +40,17 @@ internal sealed class SohbetPaneli : Panel
         EnAltaKaydir();
     }
 
+    /// <summary>Paneldekileri silip verilen mesajları gösterir.</summary>
+    public void MesajlariGoster(IEnumerable<Mesaj> mesajlar)
+    {
+        // Yerleşim her balonda değil, hepsi eklendikten sonra bir kez hesaplanır.
+        SuspendLayout();
+        Temizle();
+        Controls.AddRange(mesajlar.Select(m => new MesajBalonu(m)).ToArray());
+        ResumeLayout(true);
+        EnAltaKaydir();
+    }
+
     public void BalonuKaldir(MesajBalonu balon)
     {
         Controls.Remove(balon);
