@@ -4,7 +4,9 @@
 public sealed class BotRolu
 {
     // Balonlar biçimlendirme göstermediği için her role eklenen ortak kural.
-    private const string DuzMetinKurali = " Kalın yazı, başlık ve kod bloğu gibi Markdown biçimlendirmesi kullanma. C# adını her zaman # işaretiyle yaz.";
+    private const string DuzMetinKurali =
+        " Yanıtlarını düz metin olarak yaz; yıldızla vurgulama, başlık ve kod bloğu gibi Markdown işaretleri " +
+        "kullanma. Programlama dilinin adı C# olarak yazılır.";
 
     /// <summary>Verilen ad ve sistem talimatıyla bir rol oluşturur.</summary>
     public BotRolu(string ad, string sistemTalimati)
