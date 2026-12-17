@@ -14,15 +14,19 @@ public sealed class Ayarlar
     // Ayarlardaki modelin yanında sunulan seçenekler; "latest" adları her zaman güncel sürüme yönlenir.
     private static readonly string[] AlternatifModeller = { "gemini-flash-latest", "gemini-flash-lite-latest" };
 
+    /// <summary>Gemini API anahtarı. Yalnızca istek başlığında kullanılır, ekranda gösterilmez.</summary>
     public required string ApiAnahtari { get; init; }
 
+    /// <summary>Uygulama açıldığında seçili olan model.</summary>
     public required string Model { get; init; }
 
     /// <summary>Seçilebilecek modeller: ilk sırada ayar dosyasındaki, ardından alternatifler.</summary>
     public IReadOnlyList<string> Modeller => AlternatifModeller.Prepend(Model).Distinct().ToArray();
 
+    /// <summary>İsteklerin gönderildiği OpenAI uyumlu adres.</summary>
     public required Uri BaseUrl { get; init; }
 
+    /// <summary>Yanıt için beklenecek en uzun süre.</summary>
     public TimeSpan ZamanAsimi { get; init; } = TimeSpan.FromSeconds(VarsayilanZamanAsimi);
 
     /// <summary>Programın yanındaki ayar dosyasını okur ve doğrular.</summary>

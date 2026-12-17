@@ -6,10 +6,12 @@
 /// </summary>
 public sealed class ChatServisiException : Exception
 {
+    /// <summary>Hatayı türü, kullanıcıya gösterilecek mesajı ve varsa asıl nedeniyle (icHata) oluşturur.</summary>
     public ChatServisiException(HataTuru tur, string mesaj, Exception? icHata = null) : base(mesaj, icHata)
     {
         Tur = tur;
     }
 
+    /// <summary>Hatanın nedeni; arayüz buna göre farklı davranabilir.</summary>
     public HataTuru Tur { get; }
 }

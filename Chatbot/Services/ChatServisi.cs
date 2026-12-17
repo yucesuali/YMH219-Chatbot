@@ -19,6 +19,7 @@ public sealed class ChatServisi : IChatServisi, IDisposable
     private readonly HttpClient _http;
     private readonly Uri _adres;
 
+    /// <summary>HttpClient'ı ayarlardaki süre ve anahtarla hazırlar.</summary>
     public ChatServisi(Ayarlar ayarlar)
     {
         _adres = ayarlar.BaseUrl;
@@ -29,15 +30,19 @@ public sealed class ChatServisi : IChatServisi, IDisposable
         _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", ayarlar.ApiAnahtari);
     }
 
-    // AsReadOnly: dışarıdan List'e çevrilip değiştirilemesin.
+    /// <summary>Geçmişin salt okunur görünümü. AsReadOnly, dışarıdan List'e çevrilip değiştirilmesini de önler.</summary>
     public IReadOnlyList<Mesaj> Gecmis => _gecmis.AsReadOnly();
 
+    /// <summary>Sistem talimatını belirleyen rol.</summary>
     public BotRolu Rol { get; set; } = BotRolu.GenelAsistan;
 
+    /// <summary>İsteklerde gönderilen model adı.</summary>
     public string Model { get; set; }
 
+    /// <summary>Ayarlardan gelen model seçenekleri.</summary>
     public IReadOnlyList<string> Modeller { get; }
 
+    /// <summary>Mesajı geçmişe ekler, isteği gönderir ve yanıtı da ekleyip döndürür. Hata olursa mesaj geri alınır.</summary>
     public async Task<Mesaj> MesajGonderAsync(string metin, CancellationToken iptal = default)
     {
         if (string.IsNullOrWhiteSpace(metin))
@@ -61,14 +66,17 @@ public sealed class ChatServisi : IChatServisi, IDisposable
         }
     }
 
+    /// <summary>Konuşmayı siler; model önceki mesajları artık görmez.</summary>
     public void GecmisiTemizle() => _gecmis.Clear();
 
+    /// <summary>Geçmişi verilen mesajlarla değiştirir; sohbet kaldığı yerden sürer.</summary>
     public void GecmisiYukle(IEnumerable<Mesaj> mesajlar)
     {
         _gecmis.Clear();
         _gecmis.AddRange(mesajlar);
     }
 
+    /// <summary>Uygulama kapanırken HttpClient'ın bağlantılarını bırakır.</summary>
     public void Dispose() => _http.Dispose();
 
     /// <summary>Sistem talimatı + tüm geçmişten oluşan JSON gövdeyi hazırlar.</summary>
@@ -123,6 +131,7 @@ public sealed class ChatServisi : IChatServisi, IDisposable
         return await PostAsync(govde, iptal);
     }
 
+    /// <summary>Gövdeyi JSON olarak tek bir POST isteğiyle gönderir.</summary>
     private async Task<HttpResponseMessage> PostAsync(string govde, CancellationToken iptal)
     {
         using var icerik = new StringContent(govde, Encoding.UTF8, "application/json");
@@ -181,7 +190,7 @@ public sealed class ChatServisi : IChatServisi, IDisposable
         return metin.Trim();
     }
 
-    // Bizim rol adlarımızın API'deki karşılıkları.
+    /// <summary>Rolümüzün API'deki karşılığını verir.</summary>
     private static string ApiRolu(MesajRolu rol) => rol switch
     {
         MesajRolu.Sistem => "system",

@@ -4,8 +4,10 @@ using Chatbot.UI;
 
 namespace Chatbot;
 
+/// <summary>Uygulamanın başlangıç noktası.</summary>
 internal static class Program
 {
+    /// <summary>Ayarları okur, servisi oluşturur ve sohbet ekranını açar.</summary>
     [STAThread]
     private static void Main()
     {

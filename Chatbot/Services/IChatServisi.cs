@@ -26,6 +26,7 @@ public interface IChatServisi
     /// <exception cref="OperationCanceledException">Kullanıcı isteği iptal ederse.</exception>
     Task<Mesaj> MesajGonderAsync(string metin, CancellationToken iptal = default);
 
+    /// <summary>Konuşma geçmişini siler.</summary>
     void GecmisiTemizle();
 
     /// <summary>Geçmişi verilen mesajlarla değiştirir (kayıtlı sohbeti sürdürmek için).</summary>

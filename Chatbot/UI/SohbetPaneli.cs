@@ -8,6 +8,7 @@ internal sealed class SohbetPaneli : Panel
     private const string BosMetin =
         "Sohbete başlamak için aşağıya bir mesaj yazın.\nEnter: gönder   •   Shift+Enter: yeni satır   •   /temizle: yeni sohbet";
 
+    /// <summary>Kaydırılabilir, titremeyen boş bir sohbet alanı oluşturur.</summary>
     public SohbetPaneli()
     {
         DoubleBuffered = true;
@@ -51,6 +52,7 @@ internal sealed class SohbetPaneli : Panel
         EnAltaKaydir();
     }
 
+    /// <summary>Gönderilemeyen mesajın balonunu kaldırır.</summary>
     public void BalonuKaldir(MesajBalonu balon)
     {
         Controls.Remove(balon);
@@ -58,6 +60,7 @@ internal sealed class SohbetPaneli : Panel
         EnAltaKaydir();
     }
 
+    /// <summary>Tüm balonları ve bilgi notlarını kaldırır.</summary>
     public void Temizle()
     {
         // Controls.Clear kontrolleri yok etmez; bellekte kalmasınlar diye tek tek Dispose edilir.
@@ -66,8 +69,10 @@ internal sealed class SohbetPaneli : Panel
         Invalidate();
     }
 
-    // Balon eklenince, silinince ya da pencere boyutu değişince çağrılır. Balonlar önce dizilir ki
-    // temel sınıf kaydırma çubuklarını yeni konumlara göre hesaplasın.
+    /// <summary>
+    /// Balon eklenince, silinince ya da pencere boyutu değişince çağrılır. Balonlar önce dizilir ki
+    /// temel sınıf kaydırma çubuklarını yeni konumlara göre hesaplasın.
+    /// </summary>
     protected override void OnLayout(LayoutEventArgs e)
     {
         BalonlariDiz();
@@ -89,6 +94,7 @@ internal sealed class SohbetPaneli : Panel
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak);
     }
 
+    /// <summary>Her öğenin boyutunu ve yerini yukarıdan aşağıya hesaplar.</summary>
     private void BalonlariDiz()
     {
         // Balon, satırın en fazla dörtte üçünü kaplar; böylece kimin yazdığı konumundan anlaşılır.

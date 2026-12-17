@@ -13,6 +13,7 @@ internal sealed class MesajBalonu : Control
     private readonly Mesaj _mesaj;
     private readonly Font _saatYaziTipi = new("Segoe UI", 8F);
 
+    /// <summary>Verilen mesaj için balon oluşturur.</summary>
     public MesajBalonu(Mesaj mesaj)
     {
         _mesaj = mesaj;
@@ -28,6 +29,7 @@ internal sealed class MesajBalonu : Control
         Text = $"{(KullanicininMi ? "Siz" : "Bot")}, {SaatMetni}: {mesaj.Icerik}";
     }
 
+    /// <summary>Mesaj kullanıcınınsa true; balonun rengini ve yanını belirler.</summary>
     public bool KullanicininMi => _mesaj.Rol == MesajRolu.Kullanici;
 
     private string SaatMetni => _mesaj.Zaman.ToString("HH:mm");
@@ -46,6 +48,7 @@ internal sealed class MesajBalonu : Control
             metin.Height + saat.Height + 2 * IcBosluk - LogicalToDeviceUnits(4));
     }
 
+    /// <summary>Balonun zeminini, metni ve saati çizer.</summary>
     protected override void OnPaint(PaintEventArgs e)
     {
         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
@@ -71,6 +74,7 @@ internal sealed class MesajBalonu : Control
         base.Dispose(disposing);
     }
 
+    /// <summary>Dört köşesi yay olan kapalı bir şekil oluşturur.</summary>
     private static GraphicsPath YuvarlakDikdortgen(Rectangle alan, int yaricap)
     {
         int cap = yaricap * 2;

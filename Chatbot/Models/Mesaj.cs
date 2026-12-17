@@ -5,7 +5,7 @@ namespace Chatbot.Models;
 /// <summary>Sohbetteki tek bir mesaj. Oluşturulduktan sonra değiştirilemez.</summary>
 public sealed class Mesaj
 {
-    // İki kurucu olduğu için dosyadan okurken hangisinin kullanılacağı belirtilir.
+    /// <summary>Mesajı tüm bilgileriyle oluşturur. İki kurucu olduğundan, dosyadan okurken bunun kullanılacağı belirtilir.</summary>
     [JsonConstructor]
     public Mesaj(MesajRolu rol, string icerik, DateTime zaman)
     {
@@ -19,9 +19,12 @@ public sealed class Mesaj
     {
     }
 
+    /// <summary>Mesajın sahibi.</summary>
     public MesajRolu Rol { get; }
 
+    /// <summary>Mesajın metni.</summary>
     public string Icerik { get; }
 
+    /// <summary>Mesajın yazıldığı an; balonda saat olarak görünür.</summary>
     public DateTime Zaman { get; }
 }

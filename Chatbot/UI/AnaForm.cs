@@ -15,6 +15,7 @@ public partial class AnaForm : Form
     private readonly IChatServisi _servis;
     private CancellationTokenSource? _iptal; // null değilse istek sürüyor
 
+    /// <summary>Servisi dışarıdan alır; listeleri doldurur ve düğme olaylarını bağlar.</summary>
     public AnaForm(IChatServisi servis)
     {
         _servis = servis;
@@ -41,7 +42,7 @@ public partial class AnaForm : Form
         BilgileriGuncelle();
     }
 
-    // Enter gönderir; Shift+Enter'a karışılmaz, kutu yeni satır ekler.
+    /// <summary>Enter gönderir; Shift+Enter'a karışılmaz, kutu yeni satır ekler.</summary>
     private void TxtMesaj_KeyDown(object? sender, KeyEventArgs e)
     {
         if (e.KeyCode != Keys.Enter || e.Shift)
@@ -53,6 +54,7 @@ public partial class AnaForm : Form
         BeginInvoke(async () => await GonderAsync());
     }
 
+    /// <summary>Kutudaki mesajı gönderir, yanıtı balon olarak ekler; hata olursa şeritte gösterir.</summary>
     private async Task GonderAsync()
     {
         string metin = txtMesaj.Text.Trim();
@@ -115,6 +117,7 @@ public partial class AnaForm : Form
         }
     }
 
+    /// <summary>Seçilen rolü servise aktarır ve sohbette bildirir.</summary>
     private void RoluDegistir(BotRolu rol)
     {
         if (rol == _servis.Rol)
@@ -125,6 +128,7 @@ public partial class AnaForm : Form
         txtMesaj.Focus();
     }
 
+    /// <summary>Seçilen modeli servise aktarır ve sohbette bildirir.</summary>
     private void ModeliDegistir(string model)
     {
         if (model == _servis.Model)
@@ -136,6 +140,7 @@ public partial class AnaForm : Form
         txtMesaj.Focus();
     }
 
+    /// <summary>Onay alarak geçmişi ve ekranı temizler.</summary>
     private void YeniSohbet()
     {
         if (_servis.Gecmis.Count > 0 && !OnayAl("Konuşma geçmişi silinecek. Yeni sohbet başlatılsın mı?"))
@@ -149,6 +154,7 @@ public partial class AnaForm : Form
         txtMesaj.Focus();
     }
 
+    /// <summary>Sohbeti kullanıcının seçtiği dosyaya yazar.</summary>
     private void SohbetiKaydet()
     {
         if (_servis.Gecmis.Count == 0)
@@ -177,6 +183,7 @@ public partial class AnaForm : Form
         }
     }
 
+    /// <summary>Kayıtlı sohbeti açar; konuşma kaldığı yerden sürdürülebilir.</summary>
     private void SohbetAc()
     {
         using var pencere = new OpenFileDialog { Title = "Sohbet aç", Filter = DosyaFiltresi };
@@ -205,7 +212,7 @@ public partial class AnaForm : Form
         }
     }
 
-    // Yanlışlıkla Enter'a basılınca geçmiş silinmesin diye varsayılan düğme "Hayır"dır.
+    /// <summary>Evet/Hayır sorar. Yanlışlıkla Enter'a basılınca geçmiş silinmesin diye varsayılan düğme "Hayır"dır.</summary>
     private bool OnayAl(string soru) =>
         MessageBox.Show(this, soru, Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question,
             MessageBoxDefaultButton.Button2) == DialogResult.Yes;
@@ -222,7 +229,7 @@ public partial class AnaForm : Form
         txtMesaj.Focus();
     }
 
-    // Servis başarısız mesajı geçmişten siler; ekran da aynı duruma döner, metin kutuya geri konur.
+    /// <summary>Servis başarısız mesajı geçmişten siler; ekran da aynı duruma döner, metin kutuya geri konur.</summary>
     private void GonderimiGeriAl(MesajBalonu balon, string metin)
     {
         pnlSohbet.BalonuKaldir(balon);
@@ -230,6 +237,7 @@ public partial class AnaForm : Form
         txtMesaj.SelectionStart = metin.Length;
     }
 
+    /// <summary>Hatayı kırmızı şeritte gösterir.</summary>
     private void HataGoster(string mesaj, bool tekrarDenenebilir)
     {
         lblHata.Text = mesaj;
@@ -238,6 +246,7 @@ public partial class AnaForm : Form
         lblDurum.Text = "Mesaj gönderilemedi";
     }
 
+    /// <summary>Durum çubuğundaki model adını ve mesaj sayısını yeniler.</summary>
     private void BilgileriGuncelle()
     {
         lblModel.Text = $"Model: {_servis.Model}";
