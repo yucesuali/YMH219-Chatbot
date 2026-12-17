@@ -22,6 +22,8 @@ public partial class AnaForm : Form
         btnDurdur.Click += (_, _) => _iptal?.Cancel();
         txtMesaj.KeyDown += TxtMesaj_KeyDown;
         FormClosing += (_, _) => _iptal?.Cancel();
+
+        BilgileriGuncelle();
     }
 
     // Enter gönderir; Shift+Enter'a karışılmaz, kutu yeni satır ekler.
@@ -92,6 +94,7 @@ public partial class AnaForm : Form
         btnDurdur.Enabled = mesgul;
         txtMesaj.ReadOnly = mesgul;
         lblYaziyor.Text = mesgul ? "Bot yazıyor..." : "";
+        BilgileriGuncelle();
         txtMesaj.Focus();
     }
 
@@ -108,5 +111,11 @@ public partial class AnaForm : Form
         lblHata.Text = mesaj;
         tblHata.Visible = true;
         lblDurum.Text = "Mesaj gönderilemedi";
+    }
+
+    private void BilgileriGuncelle()
+    {
+        lblModel.Text = $"Model: {_servis.Model}";
+        lblMesajSayisi.Text = $"Mesaj: {_servis.Gecmis.Count}";
     }
 }
