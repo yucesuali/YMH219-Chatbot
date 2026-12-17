@@ -13,6 +13,8 @@ namespace Chatbot.Services;
 /// </summary>
 public sealed class ChatServisi : IChatServisi, IDisposable
 {
+    private static readonly TimeSpan TekrarBeklemesi = TimeSpan.FromSeconds(2);
+
     private readonly List<Mesaj> _gecmis = new();
     private readonly HttpClient _http;
     private readonly Uri _adres;
@@ -79,7 +81,7 @@ public sealed class ChatServisi : IChatServisi, IDisposable
     {
         try
         {
-            using HttpResponseMessage yanit = await PostAsync(govde, iptal);
+            using HttpResponseMessage yanit = await TekrarliPostAsync(govde, iptal);
             string yanitMetni = await yanit.Content.ReadAsStringAsync(iptal);
 
             if (!yanit.IsSuccessStatusCode)
@@ -98,6 +100,18 @@ public sealed class ChatServisi : IChatServisi, IDisposable
             throw new ChatServisiException(HataTuru.ZamanAsimi,
                 $"Sunucu {_http.Timeout.TotalSeconds:0} saniye içinde yanıt vermedi. Lütfen tekrar deneyin.", ex);
         }
+    }
+
+    /// <summary>503 genellikle geçici yoğunluktur; kısa bir bekleme sonrası yalnızca bir kez daha denenir.</summary>
+    private async Task<HttpResponseMessage> TekrarliPostAsync(string govde, CancellationToken iptal)
+    {
+        HttpResponseMessage yanit = await PostAsync(govde, iptal);
+        if (yanit.StatusCode != HttpStatusCode.ServiceUnavailable)
+            return yanit;
+
+        yanit.Dispose();
+        await Task.Delay(TekrarBeklemesi, iptal);
+        return await PostAsync(govde, iptal);
     }
 
     private async Task<HttpResponseMessage> PostAsync(string govde, CancellationToken iptal)
