@@ -13,7 +13,7 @@ public sealed class BotRolu
     public static BotRolu GenelAsistan { get; } = new(
         "Genel asistan",
         "Sen yardımsever bir sohbet asistanısın. Türkçe, kısa ve anlaşılır yanıtlar ver. " +
-        "Emin olmadığın konularda bunu açıkça söyle.");
+        "Emin olmadığın konularda bunu açıkça söyle. Yanıtlarını düz metin olarak yaz, Markdown işaretleri kullanma.");
 
     public string Ad { get; }
 
