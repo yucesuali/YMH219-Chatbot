@@ -42,13 +42,15 @@ public partial class AnaForm : Form
     }
 
     // Enter gönderir; Shift+Enter'a karışılmaz, kutu yeni satır ekler.
-    private async void TxtMesaj_KeyDown(object? sender, KeyEventArgs e)
+    private void TxtMesaj_KeyDown(object? sender, KeyEventArgs e)
     {
         if (e.KeyCode != Keys.Enter || e.Shift)
             return;
 
         e.SuppressKeyPress = true;
-        await GonderAsync();
+
+        // Tuş olayı bittikten sonra çalışır; yoksa /temizle'nin onay penceresi açılırken kutuya boş satır eklenir.
+        BeginInvoke(async () => await GonderAsync());
     }
 
     private async Task GonderAsync()
