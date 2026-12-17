@@ -65,10 +65,8 @@ public sealed class ChatServisi : IChatServisi, IDisposable
 
     public void GecmisiYukle(IEnumerable<Mesaj> mesajlar)
     {
-        // ToArray: mesajlar kendi geçmişimizden geliyorsa Clear ile kaybolmasın.
-        Mesaj[] yeniGecmis = mesajlar.ToArray();
         _gecmis.Clear();
-        _gecmis.AddRange(yeniGecmis);
+        _gecmis.AddRange(mesajlar);
     }
 
     public void Dispose() => _http.Dispose();

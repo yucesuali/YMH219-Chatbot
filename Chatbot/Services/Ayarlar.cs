@@ -25,11 +25,11 @@ public sealed class Ayarlar
 
     public TimeSpan ZamanAsimi { get; init; } = TimeSpan.FromSeconds(VarsayilanZamanAsimi);
 
-    /// <summary>Ayarları okur ve doğrular. Yol verilmezse programın yanındaki dosya kullanılır.</summary>
+    /// <summary>Programın yanındaki ayar dosyasını okur ve doğrular.</summary>
     /// <exception cref="ChatServisiException">Dosya yoksa, bozuksa ya da bir ayar eksikse.</exception>
-    public static Ayarlar Yukle(string? dosyaYolu = null)
+    public static Ayarlar Yukle()
     {
-        dosyaYolu ??= Path.Combine(AppContext.BaseDirectory, DosyaAdi);
+        string dosyaYolu = Path.Combine(AppContext.BaseDirectory, DosyaAdi);
 
         try
         {
