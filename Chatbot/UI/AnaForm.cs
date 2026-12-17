@@ -52,6 +52,7 @@ public partial class AnaForm : Form
         MesajBalonu balon = pnlSohbet.MesajEkle(new Mesaj(MesajRolu.Kullanici, metin));
         txtMesaj.Clear();
         tblHata.Visible = false;
+        lblDurum.Text = "Yanıt bekleniyor";
         _iptal = new CancellationTokenSource();
         MesgulAyarla(true);
 
