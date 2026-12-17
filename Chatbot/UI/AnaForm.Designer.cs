@@ -4,6 +4,9 @@ partial class AnaForm
 {
     private System.ComponentModel.IContainer components = null!;
 
+    private FlowLayoutPanel pnlUst;
+    private Label lblRol;
+    private ComboBox cmbRol;
     private TableLayoutPanel tblAna;
     private SohbetPaneli pnlSohbet;
     private Label lblYaziyor;
@@ -29,6 +32,9 @@ partial class AnaForm
     private void InitializeComponent()
     {
         components = new System.ComponentModel.Container();
+        pnlUst = new FlowLayoutPanel();
+        lblRol = new Label();
+        cmbRol = new ComboBox();
         tblAna = new TableLayoutPanel();
         pnlSohbet = new SohbetPaneli();
         lblYaziyor = new Label();
@@ -43,6 +49,7 @@ partial class AnaForm
         lblDurum = new ToolStripStatusLabel();
         lblModel = new ToolStripStatusLabel();
         lblMesajSayisi = new ToolStripStatusLabel();
+        pnlUst.SuspendLayout();
         tblAna.SuspendLayout();
         tblHata.SuspendLayout();
         tblGiris.SuspendLayout();
@@ -62,6 +69,28 @@ partial class AnaForm
         tblAna.Controls.Add(tblHata, 0, 2);
         tblAna.Controls.Add(tblGiris, 0, 3);
         tblAna.Dock = DockStyle.Fill;
+
+        // pnlUst: sohbet seçenekleri
+        pnlUst.BackColor = Renkler.AltZemin;
+        pnlUst.Controls.Add(lblRol);
+        pnlUst.Controls.Add(cmbRol);
+        pnlUst.Dock = DockStyle.Top;
+        pnlUst.Padding = new Padding(8, 6, 8, 6);
+        pnlUst.Size = new Size(884, 48);
+        pnlUst.WrapContents = false;
+
+        // lblRol
+        lblRol.Anchor = AnchorStyles.Left;
+        lblRol.AutoSize = true;
+        lblRol.Margin = new Padding(4, 0, 0, 0);
+        lblRol.Text = "Rol:";
+
+        // cmbRol
+        cmbRol.AccessibleName = "Bot rolü";
+        cmbRol.Anchor = AnchorStyles.Left;
+        cmbRol.DropDownStyle = ComboBoxStyle.DropDownList;
+        cmbRol.Size = new Size(190, 25);
+        cmbRol.TabIndex = 0;
 
         // pnlSohbet
         pnlSohbet.Dock = DockStyle.Fill;
@@ -158,11 +187,14 @@ partial class AnaForm
         BackColor = Renkler.Zemin;
         ClientSize = new Size(884, 611);
         Controls.Add(tblAna);
+        Controls.Add(pnlUst);
         Controls.Add(durumCubugu);
         Font = new Font("Segoe UI", 10F);
         MinimumSize = new Size(600, 450);
         StartPosition = FormStartPosition.CenterScreen;
         Text = "YMH219 Sohbet Botu";
+        pnlUst.ResumeLayout(false);
+        pnlUst.PerformLayout();
         tblAna.ResumeLayout(false);
         tblHata.ResumeLayout(false);
         tblGiris.ResumeLayout(false);

@@ -17,6 +17,11 @@ public partial class AnaForm : Form
         _servis = servis;
         InitializeComponent();
 
+        // Olaylar listeler doldurulduktan sonra bağlanır; ilk seçim "değişiklik" sayılmasın.
+        cmbRol.Items.AddRange(BotRolu.Hepsi.ToArray());
+        cmbRol.SelectedItem = _servis.Rol;
+        cmbRol.SelectionChangeCommitted += (_, _) => RoluDegistir((BotRolu)cmbRol.SelectedItem!);
+
         btnGonder.Click += async (_, _) => await GonderAsync();
         btnTekrarDene.Click += async (_, _) => await GonderAsync();
         btnDurdur.Click += (_, _) => _iptal?.Cancel();
@@ -88,11 +93,22 @@ public partial class AnaForm : Form
         }
     }
 
+    private void RoluDegistir(BotRolu rol)
+    {
+        if (rol == _servis.Rol)
+            return;
+
+        _servis.Rol = rol;
+        pnlSohbet.BilgiEkle($"Bot rolü \"{rol.Ad}\" olarak değiştirildi. Sonraki mesajdan itibaren geçerli.");
+        txtMesaj.Focus();
+    }
+
     /// <summary>İstek sürerken yeni gönderimi kapatır ve "yazıyor" göstergesini açar.</summary>
     private void MesgulAyarla(bool mesgul)
     {
         btnGonder.Enabled = !mesgul;
         btnDurdur.Enabled = mesgul;
+        pnlUst.Enabled = !mesgul;
         txtMesaj.ReadOnly = mesgul;
         lblYaziyor.Text = mesgul ? "Bot yazıyor..." : "";
         BilgileriGuncelle();

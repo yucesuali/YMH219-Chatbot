@@ -26,6 +26,20 @@ internal sealed class SohbetPaneli : Panel
         return balon;
     }
 
+    /// <summary>Sohbetin parçası olmayan kısa bir bilgiyi (ör. rol değişikliği) ortada gri yazıyla gösterir.</summary>
+    public void BilgiEkle(string metin)
+    {
+        Controls.Add(new Label
+        {
+            AutoSize = true,
+            ForeColor = Renkler.SolukYazi,
+            Text = metin,
+            TextAlign = ContentAlignment.MiddleCenter,
+            UseMnemonic = false
+        });
+        EnAltaKaydir();
+    }
+
     public void BalonuKaldir(MesajBalonu balon)
     {
         Controls.Remove(balon);
@@ -67,12 +81,23 @@ internal sealed class SohbetPaneli : Panel
 
         // AutoScrollPosition kaydırılmış alanda negatiftir; konumlar buna göre hesaplanmalıdır.
         int ust = Bosluk + AutoScrollPosition.Y;
-        foreach (MesajBalonu balon in Controls.OfType<MesajBalonu>())
+        foreach (Control oge in Controls)
         {
-            balon.BoyutuAyarla(enFazlaGenislik);
-            int sol = balon.KullanicininMi ? ClientSize.Width - balon.Width - Bosluk : Bosluk;
-            balon.Location = new Point(sol, ust);
-            ust += balon.Height + Bosluk;
+            int sol;
+            if (oge is MesajBalonu balon)
+            {
+                balon.BoyutuAyarla(enFazlaGenislik);
+                sol = balon.KullanicininMi ? ClientSize.Width - balon.Width - Bosluk : Bosluk;
+            }
+            else
+            {
+                // Bilgi notu: satırda ortalanır.
+                oge.MaximumSize = new Size(enFazlaGenislik, 0);
+                sol = (ClientSize.Width - oge.Width) / 2;
+            }
+
+            oge.Location = new Point(sol, ust);
+            ust += oge.Height + Bosluk;
         }
 
         ResumeLayout(false);
