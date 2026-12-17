@@ -6,7 +6,7 @@ namespace Chatbot.UI;
 internal sealed class SohbetPaneli : Panel
 {
     private const string BosMetin =
-        "Sohbete başlamak için aşağıya bir mesaj yazın.\nEnter: gönder   •   Shift+Enter: yeni satır";
+        "Sohbete başlamak için aşağıya bir mesaj yazın.\nEnter: gönder   •   Shift+Enter: yeni satır   •   /temizle: yeni sohbet";
 
     public SohbetPaneli()
     {
@@ -45,6 +45,14 @@ internal sealed class SohbetPaneli : Panel
         Controls.Remove(balon);
         balon.Dispose();
         EnAltaKaydir();
+    }
+
+    public void Temizle()
+    {
+        // Controls.Clear kontrolleri yok etmez; bellekte kalmasınlar diye tek tek Dispose edilir.
+        foreach (Control oge in Controls.Cast<Control>().ToArray())
+            oge.Dispose();
+        Invalidate();
     }
 
     // Balon eklenince, silinince ya da pencere boyutu değişince çağrılır. Balonlar önce dizilir ki

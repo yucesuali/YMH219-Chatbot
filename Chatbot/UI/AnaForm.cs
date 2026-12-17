@@ -9,6 +9,8 @@ namespace Chatbot.UI;
 /// </summary>
 public partial class AnaForm : Form
 {
+    private const string TemizleKomutu = "/temizle";
+
     private readonly IChatServisi _servis;
     private CancellationTokenSource? _iptal; // null değilse istek sürüyor
 
@@ -26,6 +28,7 @@ public partial class AnaForm : Form
         cmbModel.SelectedItem = _servis.Model;
         cmbModel.SelectionChangeCommitted += (_, _) => ModeliDegistir((string)cmbModel.SelectedItem!);
 
+        btnYeni.Click += (_, _) => YeniSohbet();
         btnGonder.Click += async (_, _) => await GonderAsync();
         btnTekrarDene.Click += async (_, _) => await GonderAsync();
         btnDurdur.Click += (_, _) => _iptal?.Cancel();
@@ -55,6 +58,14 @@ public partial class AnaForm : Form
         {
             lblDurum.Text = "Boş mesaj gönderilemez.";
             txtMesaj.Focus();
+            return;
+        }
+
+        // Komutlar modele gönderilmez, uygulamada çalışır.
+        if (metin.Equals(TemizleKomutu, StringComparison.OrdinalIgnoreCase))
+        {
+            txtMesaj.Clear();
+            YeniSohbet();
             return;
         }
 
@@ -117,6 +128,24 @@ public partial class AnaForm : Form
         BilgileriGuncelle();
         txtMesaj.Focus();
     }
+
+    private void YeniSohbet()
+    {
+        if (_servis.Gecmis.Count > 0 && !OnayAl("Konuşma geçmişi silinecek. Yeni sohbet başlatılsın mı?"))
+            return;
+
+        _servis.GecmisiTemizle();
+        pnlSohbet.Temizle();
+        tblHata.Visible = false;
+        lblDurum.Text = "Yeni sohbet başlatıldı";
+        BilgileriGuncelle();
+        txtMesaj.Focus();
+    }
+
+    // Yanlışlıkla Enter'a basılınca geçmiş silinmesin diye varsayılan düğme "Hayır"dır.
+    private bool OnayAl(string soru) =>
+        MessageBox.Show(this, soru, Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+            MessageBoxDefaultButton.Button2) == DialogResult.Yes;
 
     /// <summary>İstek sürerken yeni gönderimi kapatır ve "yazıyor" göstergesini açar.</summary>
     private void MesgulAyarla(bool mesgul)

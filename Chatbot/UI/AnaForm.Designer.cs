@@ -9,6 +9,7 @@ partial class AnaForm
     private ComboBox cmbRol;
     private Label lblModelSecimi;
     private ComboBox cmbModel;
+    private Button btnYeni;
     private TableLayoutPanel tblAna;
     private SohbetPaneli pnlSohbet;
     private Label lblYaziyor;
@@ -39,6 +40,7 @@ partial class AnaForm
         cmbRol = new ComboBox();
         lblModelSecimi = new Label();
         cmbModel = new ComboBox();
+        btnYeni = new Button();
         tblAna = new TableLayoutPanel();
         pnlSohbet = new SohbetPaneli();
         lblYaziyor = new Label();
@@ -80,6 +82,7 @@ partial class AnaForm
         pnlUst.Controls.Add(cmbRol);
         pnlUst.Controls.Add(lblModelSecimi);
         pnlUst.Controls.Add(cmbModel);
+        pnlUst.Controls.Add(btnYeni);
         pnlUst.Dock = DockStyle.Top;
         pnlUst.Padding = new Padding(8, 6, 8, 6);
         pnlUst.Size = new Size(884, 48);
@@ -110,6 +113,13 @@ partial class AnaForm
         cmbModel.DropDownStyle = ComboBoxStyle.DropDownList;
         cmbModel.Size = new Size(180, 25);
         cmbModel.TabIndex = 1;
+
+        // btnYeni
+        btnYeni.Anchor = AnchorStyles.Left;
+        btnYeni.Margin = new Padding(12, 0, 0, 0);
+        btnYeni.Size = new Size(110, 32);
+        btnYeni.TabIndex = 2;
+        btnYeni.Text = "Yeni sohbet";
 
         // pnlSohbet
         pnlSohbet.Dock = DockStyle.Fill;
@@ -209,7 +219,7 @@ partial class AnaForm
         Controls.Add(pnlUst);
         Controls.Add(durumCubugu);
         Font = new Font("Segoe UI", 10F);
-        MinimumSize = new Size(600, 450);
+        MinimumSize = new Size(860, 450);
         StartPosition = FormStartPosition.CenterScreen;
         Text = "YMH219 Sohbet Botu";
         pnlUst.ResumeLayout(false);
