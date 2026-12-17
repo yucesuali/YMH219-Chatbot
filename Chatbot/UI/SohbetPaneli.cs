@@ -5,7 +5,8 @@ namespace Chatbot.UI;
 /// <summary>Balonları alt alta dizen kaydırılabilir alan: kullanıcı sağda, bot solda.</summary>
 internal sealed class SohbetPaneli : Panel
 {
-    private const string BosMetin = "Sohbete başlamak için aşağıya bir mesaj yazın.";
+    private const string BosMetin =
+        "Sohbete başlamak için aşağıya bir mesaj yazın.\nEnter: gönder   •   Shift+Enter: yeni satır";
 
     public SohbetPaneli()
     {
@@ -21,7 +22,6 @@ internal sealed class SohbetPaneli : Panel
     {
         var balon = new MesajBalonu(mesaj);
         Controls.Add(balon);
-        BalonlariDiz();
         EnAltaKaydir();
         return balon;
     }
@@ -30,16 +30,22 @@ internal sealed class SohbetPaneli : Panel
     {
         Controls.Remove(balon);
         balon.Dispose();
-        BalonlariDiz();
         EnAltaKaydir();
     }
 
-    // Pencere boyutu değişince satırlar yeniden bölünür, balonlar yeniden dizilir.
-    protected override void OnClientSizeChanged(EventArgs e)
+    // Balon eklenince, silinince ya da pencere boyutu değişince çağrılır. Balonlar önce dizilir ki
+    // temel sınıf kaydırma çubuklarını yeni konumlara göre hesaplasın.
+    protected override void OnLayout(LayoutEventArgs e)
     {
-        base.OnClientSizeChanged(e);
         BalonlariDiz();
-        Invalidate();
+        base.OnLayout(e);
+    }
+
+    // Pencere küçülünce ya da hata şeridi açılınca son mesaj görünür kalsın.
+    protected override void OnResize(EventArgs e)
+    {
+        base.OnResize(e);
+        EnAltaKaydir();
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -55,8 +61,9 @@ internal sealed class SohbetPaneli : Panel
         // Balon, satırın en fazla dörtte üçünü kaplar; böylece kimin yazdığı konumundan anlaşılır.
         int enFazlaGenislik = Math.Max(LogicalToDeviceUnits(120), ClientSize.Width * 3 / 4);
 
-        AutoScrollMargin = new Size(0, Bosluk);
+        // Balonları taşımak yeni bir yerleşim başlatmasın.
         SuspendLayout();
+        AutoScrollMargin = new Size(0, Bosluk);
 
         // AutoScrollPosition kaydırılmış alanda negatiftir; konumlar buna göre hesaplanmalıdır.
         int ust = Bosluk + AutoScrollPosition.Y;
@@ -68,7 +75,7 @@ internal sealed class SohbetPaneli : Panel
             ust += balon.Height + Bosluk;
         }
 
-        ResumeLayout(true);
+        ResumeLayout(false);
     }
 
     private void EnAltaKaydir()

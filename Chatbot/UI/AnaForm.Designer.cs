@@ -128,7 +128,6 @@ partial class AnaForm
         txtMesaj.Dock = DockStyle.Fill;
         txtMesaj.Margin = new Padding(4);
         txtMesaj.Multiline = true;
-        txtMesaj.PlaceholderText = "Mesajınızı yazın (Enter: gönder, Shift+Enter: yeni satır)";
         txtMesaj.ScrollBars = ScrollBars.Vertical;
         txtMesaj.TabIndex = 0;
 
