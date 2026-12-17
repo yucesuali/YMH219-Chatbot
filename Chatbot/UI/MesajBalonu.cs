@@ -23,9 +23,9 @@ internal sealed class MesajBalonu : Control
         SetStyle(ControlStyles.Selectable, false);
         TabStop = false;
 
-        // Ekran okuyucular için balonun metni.
+        // Balon metnini kendimiz çiziyoruz; Text, ekran okuyucuların mesajı okuyabilmesi için atanır.
         AccessibleRole = AccessibleRole.StaticText;
-        AccessibleName = $"{(KullanicininMi ? "Siz" : "Bot")}, {SaatMetni}: {mesaj.Icerik}";
+        Text = $"{(KullanicininMi ? "Siz" : "Bot")}, {SaatMetni}: {mesaj.Icerik}";
     }
 
     public bool KullanicininMi => _mesaj.Rol == MesajRolu.Kullanici;
