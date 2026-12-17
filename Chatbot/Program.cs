@@ -1,4 +1,6 @@
-﻿namespace Chatbot;
+﻿using Chatbot.UI;
+
+namespace Chatbot;
 
 internal static class Program
 {
