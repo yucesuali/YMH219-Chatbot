@@ -10,7 +10,7 @@ namespace Chatbot.UI;
 public partial class AnaForm : Form
 {
     private readonly IChatServisi _servis;
-    private bool _mesgul;
+    private CancellationTokenSource? _iptal; // null değilse istek sürüyor
 
     public AnaForm(IChatServisi servis)
     {
@@ -19,7 +19,9 @@ public partial class AnaForm : Form
 
         btnGonder.Click += async (_, _) => await GonderAsync();
         btnTekrarDene.Click += async (_, _) => await GonderAsync();
+        btnDurdur.Click += (_, _) => _iptal?.Cancel();
         txtMesaj.KeyDown += TxtMesaj_KeyDown;
+        FormClosing += (_, _) => _iptal?.Cancel();
     }
 
     // Enter gönderir; Shift+Enter'a karışılmaz, kutu yeni satır ekler.
@@ -35,7 +37,7 @@ public partial class AnaForm : Form
     private async Task GonderAsync()
     {
         string metin = txtMesaj.Text.Trim();
-        if (_mesgul)
+        if (_iptal != null)
             return;
 
         if (metin.Length == 0)
@@ -48,14 +50,21 @@ public partial class AnaForm : Form
         MesajBalonu balon = pnlSohbet.MesajEkle(new Mesaj(MesajRolu.Kullanici, metin));
         txtMesaj.Clear();
         tblHata.Visible = false;
+        _iptal = new CancellationTokenSource();
         MesgulAyarla(true);
 
         try
         {
             // await sırasında arayüz donmaz; yanıt gelince buradan devam edilir.
-            Mesaj yanit = await _servis.MesajGonderAsync(metin);
+            Mesaj yanit = await _servis.MesajGonderAsync(metin, _iptal.Token);
             pnlSohbet.MesajEkle(yanit);
             lblDurum.Text = "Hazır";
+        }
+        catch (OperationCanceledException)
+        {
+            // Kullanıcı durdurdu: bu bir hata değildir, mesaj düzenlenip yeniden gönderilebilir.
+            GonderimiGeriAl(balon, metin);
+            lblDurum.Text = "İstek durduruldu";
         }
         catch (ChatServisiException ex)
         {
@@ -70,6 +79,8 @@ public partial class AnaForm : Form
         }
         finally
         {
+            _iptal.Dispose();
+            _iptal = null;
             MesgulAyarla(false);
         }
     }
@@ -77,8 +88,8 @@ public partial class AnaForm : Form
     /// <summary>İstek sürerken yeni gönderimi kapatır ve "yazıyor" göstergesini açar.</summary>
     private void MesgulAyarla(bool mesgul)
     {
-        _mesgul = mesgul;
         btnGonder.Enabled = !mesgul;
+        btnDurdur.Enabled = mesgul;
         txtMesaj.ReadOnly = mesgul;
         lblYaziyor.Text = mesgul ? "Bot yazıyor..." : "";
         txtMesaj.Focus();
