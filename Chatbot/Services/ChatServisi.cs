@@ -140,7 +140,7 @@ public sealed class ChatServisi : IChatServisi, IDisposable
 
         if (anahtarGecersiz || kod is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
             return new ChatServisiException(HataTuru.YetkiYok,
-                "API anahtarı geçersiz ya da yetkisi yok. appsettings.json dosyasındaki anahtarı kontrol edin.");
+                "API anahtarı geçersiz ya da yetkisi yok. appsettings.json dosyasındaki anahtarı düzeltip projeyi yeniden derleyin.");
 
         return kod switch
         {

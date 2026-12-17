@@ -97,13 +97,15 @@ public partial class AnaForm : Form
         catch (ChatServisiException ex)
         {
             GonderimiGeriAl(balon, metin);
-            HataGoster(ex.Message);
+
+            // Anahtar yanlışsa aynı isteği tekrarlamak işe yaramaz.
+            HataGoster(ex.Message, tekrarDenenebilir: ex.Tur != HataTuru.YetkiYok);
         }
         catch (Exception ex)
         {
             // Öngörülmeyen bir hata da uygulamayı kapatmasın.
             GonderimiGeriAl(balon, metin);
-            HataGoster($"Beklenmeyen bir hata oluştu: {ex.Message}");
+            HataGoster($"Beklenmeyen bir hata oluştu: {ex.Message}", tekrarDenenebilir: true);
         }
         finally
         {
@@ -228,9 +230,10 @@ public partial class AnaForm : Form
         txtMesaj.SelectionStart = metin.Length;
     }
 
-    private void HataGoster(string mesaj)
+    private void HataGoster(string mesaj, bool tekrarDenenebilir)
     {
         lblHata.Text = mesaj;
+        btnTekrarDene.Visible = tekrarDenenebilir;
         tblHata.Visible = true;
         lblDurum.Text = "Mesaj gönderilemedi";
     }
