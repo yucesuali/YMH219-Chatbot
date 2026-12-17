@@ -27,4 +27,7 @@ public interface IChatServisi
     Task<Mesaj> MesajGonderAsync(string metin, CancellationToken iptal = default);
 
     void GecmisiTemizle();
+
+    /// <summary>Geçmişi verilen mesajlarla değiştirir (kayıtlı sohbeti sürdürmek için).</summary>
+    void GecmisiYukle(IEnumerable<Mesaj> mesajlar);
 }
